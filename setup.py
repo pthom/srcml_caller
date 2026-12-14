@@ -30,7 +30,7 @@ if platform.system() == "Windows" and os.environ.get("CIBUILDWHEEL"):
 
 setup(
     name="srcml-caller",
-    version="0.5.0",
+    version="0.6.0",
     description="srcml_caller, simple python bindings for srcML ",
     long_description=get_readme(),
     long_description_content_type="text/markdown",

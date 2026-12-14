@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.28)
-project(srcml_caller VERSION "0.5.0")
+project(srcml_caller VERSION "0.6.0")
 
 include(litgen_cmake/litgen_setup_module.cmake)
 
