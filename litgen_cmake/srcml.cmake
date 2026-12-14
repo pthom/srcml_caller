@@ -31,8 +31,8 @@ foreach(var CMAKE_TOOLCHAIN_FILE VCPKG_TARGET_TRIPLET CMAKE_BUILD_TYPE CMAKE_OSX
 endforeach()
 
 # With libxml2 2.13, xmlwriter.h no longer provides XML_ERR_NO_MEMORY to srcMLOutput.cpp.
-if(LIBXML2_VERSION_STRING MATCHES "^2[.]13[.]")
-    list(APPEND srcml_args "-DSRCML_PARSER_PCH=<libxml/xmlerror.h>")
+if(LIBXML2_VERSION_STRING MATCHES "^2[.]13[.]" AND NOT MSVC)
+    list(APPEND srcml_args "-DCMAKE_PROJECT_srcML_INCLUDE=${CMAKE_CURRENT_LIST_DIR}/srcml_xmlerror.cmake")
 endif()
 
 if(MSVC)
