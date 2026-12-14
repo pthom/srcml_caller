@@ -1,7 +1,6 @@
 #include "libsrcml_caller.h"
 
 #include <srcml.h>
-#include <srcml_types.hpp>
 
 #include <string>
 #include <optional>
@@ -12,7 +11,10 @@
 // inside libsrcml.cpp
 
 
-static std::map<CodeLanguage, std::string> gLanguageTable{
+using ArchivePtr = std::unique_ptr<srcml_archive, decltype(&srcml_archive_free)>;
+using UnitPtr = std::unique_ptr<srcml_unit, decltype(&srcml_unit_free)>;
+
+static const std::map<CodeLanguage, const char*> gLanguageTable{
     { CodeLanguage::C, "C" },
     { CodeLanguage::CSharp, "C#"},
     { CodeLanguage::CPlusPlus, "C++"},
@@ -27,10 +29,7 @@ std::optional<std::string> to_code(
     const std::string& encoding_xml
 )
 {
-    srcml_set_src_encoding(encoding_src.c_str());
-    srcml_set_xml_encoding(encoding_src.c_str());
-
-    std::unique_ptr<srcml_archive> archive(srcml_archive_create());
+    ArchivePtr archive(srcml_archive_create(), srcml_archive_free);
     srcml_archive_set_src_encoding(archive.get(), encoding_src.c_str());
     srcml_archive_set_xml_encoding(archive.get(), encoding_xml.c_str());
 
@@ -38,7 +37,7 @@ std::optional<std::string> to_code(
     if (status != SRCML_STATUS_OK)
         return std::nullopt;
 
-    std::unique_ptr<srcml_unit> unit(srcml_archive_read_unit(archive.get()));
+    UnitPtr unit(srcml_archive_read_unit(archive.get()), srcml_unit_free);
     if (!unit)
         return std::nullopt;
 
@@ -48,8 +47,8 @@ std::optional<std::string> to_code(
     if (status != SRCML_STATUS_OK)
         return std::nullopt;
 
-    std::string r = buffer;
-    return r;
+    std::unique_ptr<char, decltype(&srcml_memory_free)> source(buffer, srcml_memory_free);
+    return std::string(source.get(), buffer_size);
 }
 
 
@@ -61,44 +60,27 @@ std::optional<std::string> to_srcml(
     const std::string& encoding_xml
     )
 {
-    srcml_set_language("C++");
-    srcml_set_src_encoding(encoding_src.c_str());
-    srcml_set_xml_encoding(encoding_xml.c_str());
+    ArchivePtr archive(srcml_archive_create(), srcml_archive_free);
+    srcml_archive_set_src_encoding(archive.get(), encoding_src.c_str());
+    srcml_archive_set_xml_encoding(archive.get(), encoding_xml.c_str());
 
-    auto archive = srcml_archive_create();
-    srcml_archive_set_src_encoding(archive, encoding_src.c_str());
-    srcml_archive_set_xml_encoding(archive, encoding_xml.c_str());
+    UnitPtr unit(srcml_unit_create(archive.get()), srcml_unit_free);
 
-    auto unit = srcml_unit_create(archive);
-
-    const char* lang_param = gLanguageTable[language].c_str();
-    srcml_unit_set_language(unit, lang_param);
-    srcml_unit_set_src_encoding(unit, encoding_src.c_str());
+    srcml_unit_set_language(unit.get(), gLanguageTable.at(language));
+    srcml_unit_set_src_encoding(unit.get(), encoding_src.c_str());
 
     if (include_positions)
-    {
-        size_t srcml_options = SRCML_OPTION_POSITION;
-        srcml_set_options(srcml_options);
-        srcml_archive_set_options(archive, srcml_options);
-    }
+        srcml_archive_enable_option(archive.get(), SRCML_OPTION_POSITION);
 
-    int status = srcml_unit_parse_memory(unit, cpp_code.c_str(), cpp_code.size());
-    bool success = (status == 0);
-
-    std::string r;
-    if (success)
-    {
-        const char* srcml_str = srcml_unit_get_srcml(unit);
-        r = srcml_str;
-    }
-
-    srcml_unit_free(unit);
-    srcml_archive_free(archive);
-
-    if (success)
-        return r;
-    else
+    int status = srcml_unit_parse_memory(unit.get(), cpp_code.c_str(), cpp_code.size());
+    if (status != SRCML_STATUS_OK)
         return std::nullopt;
+
+    // The XML belongs to the unit. Copy it before releasing the unit.
+    const char* xml = srcml_unit_get_srcml(unit.get());
+    if (!xml)
+        return std::nullopt;
+    return std::string(xml);
 }
 
 

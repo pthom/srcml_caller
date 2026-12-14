@@ -50,8 +50,14 @@ def cpp_to_srcml(
 >>> import srcml_caller
 >>> srcml_caller.to_srcml("void foo(int v);", srcml_caller.CodeLanguage.c_plus_plus)
 
-'<unit revision="1.0.0" language="C++" pos:tabs="8"><function_decl pos:start="1:1" pos:end="1:16"><type pos:start="1:1" pos:end="1:4"><name pos:start="1:1" pos:end="1:4">void</name></type> <name pos:start="1:6" pos:end="1:8">foo</name><parameter_list pos:start="1:9" pos:end="1:15">(<parameter pos:start="1:10" pos:end="1:14"><decl pos:start="1:10" pos:end="1:14"><type pos:start="1:10" pos:end="1:12"><name pos:start="1:10" pos:end="1:12">int</name></type> <name pos:start="1:14" pos:end="1:14">v</name></decl></parameter>)</parameter_list>;</function_decl></unit>'
+'<unit xmlns="http://www.srcML.org/srcML/src" xmlns:pos="http://www.srcML.org/srcML/position" revision="1.0.0" language="C++" pos:tabs="8" hash="80cb61613d8df1151a2a5a3118ba8c46da83ee39"><function_decl pos:start="1:1" pos:end="1:16"><type pos:start="1:1" pos:end="1:4"><name pos:start="1:1" pos:end="1:4">void</name></type> <name pos:start="1:6" pos:end="1:8">foo</name><parameter_list pos:start="1:9" pos:end="1:15">(<parameter pos:start="1:10" pos:end="1:14"><decl pos:start="1:10" pos:end="1:14"><type pos:start="1:10" pos:end="1:12"><name pos:start="1:10" pos:end="1:12">int</name></type> <name pos:start="1:14" pos:end="1:14">v</name></decl></parameter>)</parameter_list>;</function_decl></unit>'
 ```
+
+## Encodings
+
+Python returns Unicode strings. When converting source to XML, `encoding_src` specifies the byte encoding of the source passed to srcML. Use UTF-8 unless you need another source encoding.
+
+When converting XML to source, set `encoding_xml` to match the XML declaration. Unicode fragments without a declaration are passed as UTF-8. Python's `to_code` accepts `encoding_src` for compatibility and always returns Unicode. To write the result in another encoding, use `code.encode("iso-8859-1")` or specify the encoding when opening the output file.
 
 # Install instructions (from pypi)
 

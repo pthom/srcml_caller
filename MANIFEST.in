@@ -4,3 +4,4 @@ recursive-include bindings *.cpp
 graft src
 graft external/srcML
 exclude external/srcML/.git
+include tests/native.cpp

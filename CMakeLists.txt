@@ -56,3 +56,7 @@ litgen_setup_module(
     ${python_native_module_name}
     ${python_wrapper_module_name}
 )
+
+# Run separately from Python so a leak checker sees only the native library.
+add_executable(srcml_native_test EXCLUDE_FROM_ALL tests/native.cpp)
+target_link_libraries(srcml_native_test PRIVATE libsrcml_caller libsrcml_static)
