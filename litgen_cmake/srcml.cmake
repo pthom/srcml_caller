@@ -30,6 +30,11 @@ foreach(var CMAKE_TOOLCHAIN_FILE VCPKG_TARGET_TRIPLET CMAKE_BUILD_TYPE CMAKE_OSX
     endif()
 endforeach()
 
+# With libxml2 2.13, xmlwriter.h no longer provides XML_ERR_NO_MEMORY to srcMLOutput.cpp.
+if(LIBXML2_VERSION_STRING MATCHES "^2[.]13[.]")
+    list(APPEND srcml_args "-DSRCML_PARSER_PCH=<libxml/xmlerror.h>")
+endif()
+
 if(MSVC)
     # Upstream's parser includes iconv.h without linking the Iconv target.
     list(APPEND srcml_args "-DCMAKE_CXX_FLAGS_INIT=/bigobj /DWIN32 /DNOMINMAX /I\"${Iconv_INCLUDE_DIR}\"")
