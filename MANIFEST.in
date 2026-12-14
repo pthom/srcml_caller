@@ -1,0 +1,6 @@
+include CMakeLists.txt
+recursive-include litgen_cmake *.cmake
+recursive-include bindings *.cpp
+graft src
+graft external/srcML
+exclude external/srcML/.git

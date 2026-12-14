@@ -4,13 +4,5 @@ target_include_directories(libsrcml_caller PUBLIC ${CMAKE_CURRENT_LIST_DIR}/..)
 if (WIN32)
     set_target_properties(libsrcml_caller PROPERTIES WINDOWS_EXPORT_ALL_SYMBOLS ON)
 endif()
-target_link_libraries(libsrcml_caller PUBLIC libsrcml_static)
-target_include_directories(libsrcml_caller PRIVATE ${CMAKE_CURRENT_LIST_DIR}/../../external/srcML/src/parser)
-
-
-# Unix compile options: fPIC + pthread
-if (UNIX)
-    target_compile_options(libsrcml_caller PRIVATE -fPIC)
-    target_link_libraries(libsrcml_caller PUBLIC pthread)
-    target_compile_options(libsrcml_caller PUBLIC -pthread)
-endif()
+target_link_libraries(libsrcml_caller PRIVATE libsrcml_static)
+set_target_properties(libsrcml_caller PROPERTIES POSITION_INDEPENDENT_CODE ON)

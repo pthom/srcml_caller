@@ -3,7 +3,7 @@ requires = [
     "setuptools>=42",
     "wheel",
     "pybind11>=2.9.2",
-    "cmake>=3.22",
+    "cmake>=3.28",
     "scikit-build>=0.14.1",
     "ninja; platform_system!='Windows'",
 
@@ -21,9 +21,7 @@ profile = "black"
 #####################################
 [tool.cibuildwheel]
 build-verbosity = 1
-# Target python versions:
-#build = ["cp310-*", "cp311-*", "cp312-*", "cp313-*", "cp314-*"]
-build = ["cp311-*", "cp312-*", "cp313-*", "cp314-*"]
+build = ["cp311-*", "cp312-*", "cp313-*", "cp314-*", "cp315-*"]
 
 # Tests
 test-requires = "pytest"
@@ -33,7 +31,7 @@ test-command = "pytest {project}/tests"
 # identify whether this is a M1 or intel
 before-build = "uname -a"
 archs = ["arm64"]
-environment = {MACOSX_DEPLOYMENT_TARGET= "10.15"}
+environment = {MACOSX_DEPLOYMENT_TARGET= "11.0"}
 
 [tool.cibuildwheel.windows]
 archs = ["AMD64"]
@@ -44,10 +42,9 @@ manylinux-x86_64-image = "manylinux_2_28"
 manylinux-aarch64-image = "manylinux_2_28"
 
 # Install dev packages on manylinux:
-before-all = "yum install -y libxml2-devel libxslt-devel libarchive-devel openssl-devel libcurl-devel java-1.8.0-openjdk-devel"
+before-all = "yum install -y libxml2-devel libxslt-devel git"
 
 [[tool.cibuildwheel.overrides]]
 # Install dev packages on musllinux (alpine etc):
 select = "*-musllinux*"
-# libcurl-dev (no such package)
-before-all = "apk add --no-cache libxml2-dev libxslt-dev libarchive-dev openssl-dev openjdk8 curl-dev"
+before-all = "apk add --no-cache libxml2-dev libxslt-dev git"

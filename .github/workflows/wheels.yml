@@ -47,29 +47,15 @@ jobs:
         with:
           submodules: true
 
-      - name: Set up JDK 11
-        uses: actions/setup-java@v5
-        with:
-          java-version: '11'
-          distribution: 'adopt'
-
       - name: install vcpkg on windows
         if: ${{ matrix.os == 'windows-latest' }}
         run: |
           git clone https://github.com/Microsoft/vcpkg.git
           cd vcpkg
           .\bootstrap-vcpkg.bat
-          .\vcpkg install libxml2:x64-windows-static libxslt:x64-windows-static libiconv:x64-windows-static
+          .\vcpkg install libxml2:x64-windows-static-md libxslt:x64-windows-static-md libiconv:x64-windows-static-md
 
-      - name: install vcpkg on mac
-        if: ${{ matrix.os == 'macos-latest' }}
-        run: |
-          git clone https://github.com/Microsoft/vcpkg.git
-            cd vcpkg
-            ./bootstrap-vcpkg.sh
-            ./vcpkg install libxml2:arm64-osx libxslt:arm64-osx libarchive:arm64-osx
-
-      - uses: pypa/cibuildwheel@v3.3.1
+      - uses: pypa/cibuildwheel@f9b966cfadf4109556cadc5bb39ddb72d0ce664e  # v4.3.5
 
       - name: Verify clean directory
         run: git diff --exit-code

@@ -20,27 +20,12 @@ def get_readme():
     return r
 
 
-def vcpkg_cmake_args_cibuildwheel():
-    # Cf .github/workflows/wheels.yml, we only handle those platforms and archs with cibuildwheel
-    if platform.system() == "Linux":
-        return []
-
-    if platform.system() == "Windows":
-        triplet = "x64-windows-static"
-    elif platform.system() == "Darwin":
-        triplet = "arm64-osx"
-    return [
-        f"-DCMAKE_TOOLCHAIN_FILE={repository_dir}/vcpkg/scripts/buildsystems/vcpkg.cmake",
-        f"-DVCPKG_TARGET_TRIPLET={triplet}",
+cmake_args = []
+if platform.system() == "Windows" and os.environ.get("CIBUILDWHEEL"):
+    cmake_args = [
+        f"-DCMAKE_TOOLCHAIN_FILE={os.path.abspath(repository_dir)}/vcpkg/scripts/buildsystems/vcpkg.cmake",
+        "-DVCPKG_TARGET_TRIPLET=x64-windows-static-md",
     ]
-
-
-is_inside_cibuildwheel = os.environ.get("CIBUILDWHEEL") is not None
-if is_inside_cibuildwheel:
-    cmake_args = vcpkg_cmake_args_cibuildwheel()
-else:
-    cmake_args = []
-print("cmake_args", cmake_args)
 
 
 setup(
